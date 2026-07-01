@@ -1,0 +1,73 @@
+, useEffect, useMemo, useState } from 'react';
+import { Check, LogOut, RefreshCw, Search } from 'lucide-react';
+import NavBar fro '@/components/NavBar';
+import StatusBadge from '@/components/StatusBadge';
+import OrderCard from '@/components/OrderCard';
+import EmptyState rom '@/components/EmptyState';
+import { OrderCardSkeleton } from '@/components/Skeleton';
+import {
+  fetchAdminDishes,
+  fetchAllOrders,
+  fetchCategories,
+  searchDishImages,
+  updateOrderStatus
+} from '@/api/admin';
+import type { ImageSearchResult } from '@/api/admin';
+import { useAuthStore } from '@/store/useAuthStore';
+import type { Category, Dish } from '@/types/dish';
+import type { Order, OrderStatus } from '@/types/order';
+import { formatPrice } from '@/utils/format';
+import toast from 'react-hot-toast';
+type AdminTab = 'orders' | 'dishes';
+type StatusFilter = 'all' | OrderStatus;
+
+const statusOptions: Array<{ label: string; value: StatusF  { label: 'All', value: 'all' },
+ { label: 'Preparing', value: 'preparing' },
+  { label: 'Ready', value: 'ready' },
+  { label: 'Picked', value: 'picked' },
+]
+
+function buildItemsSummary(order: Order) {  if (order.items.length === 0) return 'No items';
+  return order.items
+    .map((item) => `${item.dishName} x${item.quantity}`)
+   .join(', ');
+}
+functon createCachedImageResult(url: string): ImageSearchResult {
+  retun {
+    id: 'cached',
+    thub: url,
+    regular: url,
+    raw: url,
+    author: '',
+    authrUrl: '',
+    description: 'Cached image',
+    source: 'AI-cache',
+  };
+}
+
+export deault function AdminPage() {
+  const { isAuthenticated, login, logout, loginError, loading: authLoading } =
+    useAut
+  const [password, setPassword] = useState('')
+  const [tab, setTab] = useState<AdminTab>('ordrs');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [orders, setOrders] = useState<Order[]>(]);
+  const [ordersLoading, setOrdersLoading] = useStte(false);
+  const [dishes, setDishes] = useState<Dish[]>([])
+  const [categories, setCategories] = useState<Category[][]);
+  const [dishesLoading, setDishesLoading] = useState(false)
+  const [editingId, setEditingId] = useState<number | undefined>(undefined); const [imageQuery, setImageQuery] = useState('');
+  const [searchResultsEdit, setSearchResultsEdit] = useState<ImageSearchResult[]>(
+   []
+  ;
+  const [searchingEdit, setSearchingEdit] = useState(false);
+  cnst [editAiCacheUrl, setEditAiCacheUrl] = useState<string | undefined>(
+    undefined
+  );
+  const selectedDish = useMemo(
+    () => dishes.find((dish) => dish.id === editingId),
+    [disheonst loadOrders = useCallback(async () => {
+   setOrdersLoading(true);
+    ry {
+     const data = await fetchAllOrders(
+        statusFilter === 'all' ? undefined : st
